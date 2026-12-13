@@ -1,0 +1,87 @@
+Stopping: dev.glasskeyboard.ime
+Starting: Intent { cmp=dev.glasskeyboard.ime/.SettingsActivity }
+Status: ok
+LaunchState: COLD
+Activity: dev.glasskeyboard.ime/.SettingsActivity
+TotalTime: 4123
+WaitTime: 4536
+Complete
+Stopping: dev.glasskeyboard.ime
+Starting: Intent { cmp=dev.glasskeyboard.ime/.SettingsActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: dev.glasskeyboard.ime/.SettingsActivity
+TotalTime: 2338
+WaitTime: 2389
+Complete
+Stopping: dev.glasskeyboard.ime
+Starting: Intent { cmp=dev.glasskeyboard.ime/.SettingsActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: dev.glasskeyboard.ime/.SettingsActivity
+TotalTime: 2454
+WaitTime: 2465
+Complete
+Stopping: dev.glasskeyboard.ime
+Starting: Intent { cmp=dev.glasskeyboard.ime/.SettingsActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: dev.glasskeyboard.ime/.SettingsActivity
+TotalTime: 2404
+WaitTime: 2410
+Complete
+Stopping: dev.glasskeyboard.ime
+Starting: Intent { cmp=dev.glasskeyboard.ime/.SettingsActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: dev.glasskeyboard.ime/.SettingsActivity
+TotalTime: 2264
+WaitTime: 2268
+Complete
+Stopping: dev.glasskeyboard.ime
+Starting: Intent { cmp=dev.glasskeyboard.ime/.SettingsActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: dev.glasskeyboard.ime/.SettingsActivity
+TotalTime: 2173
+WaitTime: 2181
+Complete
+Stopping: dev.glasskeyboard.ime
+Starting: Intent { cmp=dev.glasskeyboard.ime/.SettingsActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: dev.glasskeyboard.ime/.SettingsActivity
+TotalTime: 2139
+WaitTime: 2147
+Complete
+Stopping: dev.glasskeyboard.ime
+Starting: Intent { cmp=dev.glasskeyboard.ime/.SettingsActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: dev.glasskeyboard.ime/.SettingsActivity
+TotalTime: 2172
+WaitTime: 2217
+Complete
+Stopping: dev.glasskeyboard.ime
+Starting: Intent { cmp=dev.glasskeyboard.ime/.SettingsActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: dev.glasskeyboard.ime/.SettingsActivity
+TotalTime: 2146
+WaitTime: 2150
+Complete
+Input method dev.glasskeyboard.ime/.GlassKeyboardService: now enabled for user #0
+Input method dev.glasskeyboard.ime/.GlassKeyboardService selected for user #0
+dev.glasskeyboard.ime/.GlassKeyboardService
+Stopping: dev.glasskeyboard.ime
+Starting: Intent { cmp=dev.glasskeyboard.ime/.SettingsActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: dev.glasskeyboard.ime/.SettingsActivity
+TotalTime: 2551
+WaitTime: 2556
+Complete
+Input method dev.glasskeyboard.ime/.GlassKeyboardService: already enabled for user #0
+Input method dev.glasskeyboard.ime/.GlassKeyboardService selected for user #0
+dev.glasskeyboard.ime/.GlassKeyboardService
+TOP=1502 DOTS=1014,1572
