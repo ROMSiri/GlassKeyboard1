@@ -98,12 +98,12 @@ final class Layouts {
 
     /**
      * ЙЦУКЕН on an 11-key grid: 10 / 11 / 9 letters, Shift and Delete one key wide.
-     * Under a neighbour (long-press, hint in the corner): щ → ш, ё э → е, ъ → ь.
+     * Under a neighbour (long-press, hint in the corner): щ → ш, ё э → е, ъ → ь (only there).
      */
     static Layout russian() {
         return new Layout("ru")
                 .row(w(1.1f, ch("й", "1"), ch("ц", "2"), ch("у", "3"), ch("к", "4"), ch("е", "ёэ5"),
-                        ch("н", "6"), ch("г", "7"), ch("ш", "щ8"), ch("з", "9"), ch("х", "ъ0")))
+                        ch("н", "6"), ch("г", "7"), ch("ш", "щ8"), ch("з", "9"), ch("х", "0")))
                 .row(ch("ф"), ch("ы"), ch("в"), ch("а"), ch("п"), ch("р"), ch("о"), ch("л"),
                         ch("д"), ch("ж"), ch("э"))
                 .row(fn("", SHIFT, 1f), ch("я"), ch("ч"), ch("с"), ch("м"), ch("и"), ch("т"),

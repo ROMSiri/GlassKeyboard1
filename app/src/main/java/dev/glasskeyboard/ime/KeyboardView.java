@@ -645,8 +645,14 @@ final class KeyboardView extends View implements PanelBlur.Listener {
             canvas.drawRoundRect(tmp, rad - hw, rad - hw, hairline);
             tmp.inset(-hw, -hw);
         }
-        drawKeyContent(canvas, c, tmp, fg);
+        // cursor control on space: labels disappear, only the space bar stays labelled
+        if (k.kind == Layouts.Kind.SPACE || !cursorActive()) drawKeyContent(canvas, c, tmp, fg);
         return c.pressed || c.upAt != 0;
+    }
+
+    private boolean cursorActive() {
+        for (int i = 0; i < fingers.size(); i++) if (fingers.valueAt(i).cursorMode) return true;
+        return false;
     }
 
     /** Punctuation in the bottom row of the letter/symbol layouts. */
@@ -933,7 +939,12 @@ final class KeyboardView extends View implements PanelBlur.Listener {
             if (f.done || f.cursorMode || f.gesture) return;
             f.longPressed = true;
             if (hasAlts) openAlternatives(f);
-            else {
+            else if (k.kind == Layouts.Kind.SPACE) {
+                // hold space: letters fade out, sliding moves the cursor
+                f.cursorMode = true;
+                f.lastCursorX = f.lastX;
+                if (prefs.vibrate()) performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+            } else {
                 performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
                 actions.onPickInputMethod();
                 release(f.cell);
@@ -1015,6 +1026,7 @@ final class KeyboardView extends View implements PanelBlur.Listener {
                 f.cursorMode = true;
                 f.lastCursorX = x;
                 if (f.longPress != null) handler.removeCallbacks(f.longPress);
+                invalidate();
             }
             if (f.cursorMode) {
                 int moves = (int) ((x - f.lastCursorX) / step);
@@ -1159,8 +1171,8 @@ final class KeyboardView extends View implements PanelBlur.Listener {
                     if (!f.longPressed) {
                         lang = "en".equals(lang) ? "ru" : "en";
                         actions.onLanguageChanged(lang);
-                        if (isLetterLayout()) { layout = letters(); relayout(); }
-                        else invalidate();
+                        layout = letters();      // from digits / symbols too: straight to the letters
+                        relayout();
                     }
                     break;
                 default:
