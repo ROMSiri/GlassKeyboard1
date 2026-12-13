@@ -73,7 +73,9 @@ public final class GlassKeyboardService extends InputMethodService implements Ke
     private String[] idleSlots;                   // punctuation / clipboard when nothing else
     private boolean idleIsClipboard;
     private String clipText;
-    private long clipShownFor;
+    private long clipShownAt;
+    private long clipUsedAt;          // timestamp of the copy that was already pasted from the strip
+    private String clipUsedText;
     private String prevWord;                      // last committed word, for predictions / learning
     private String undoTyped, undoCorrected, undoSeparator;
     private boolean autoSpaceInserted;            // the last char is a space we added ourselves
@@ -467,12 +469,13 @@ public final class GlassKeyboardService extends InputMethodService implements Ke
             ClipDescription d = clipboard.getPrimaryClipDescription();
             if (clip == null || clip.getItemCount() == 0 || d == null) return;
             long ts = Build.VERSION.SDK_INT >= 26 ? d.getTimestamp() : 0;
-            if (ts != 0 && System.currentTimeMillis() - ts > 60_000) return; // only fresh copies
-            if (ts != 0 && ts == clipShownFor) return;                      // already used
+            if (ts != 0 && System.currentTimeMillis() - ts > 10 * 60_000) return; // only recent copies
             CharSequence t = clip.getItemAt(0).coerceToText(this);
             if (t == null || t.toString().trim().isEmpty()) return;
+            // stays in the strip until it is tapped once
+            if (ts != 0 ? ts == clipUsedAt : t.toString().equals(clipUsedText)) return;
             clipText = t.toString();
-            clipShownFor = ts;
+            clipShownAt = ts;
         } catch (Exception ignored) { }
     }
 
@@ -693,6 +696,8 @@ public final class GlassKeyboardService extends InputMethodService implements Ke
         if (shown == idleSlots && composing.length() == 0) {
             if (idleIsClipboard) {
                 ic.commitText(clipText, 1);
+                clipUsedAt = clipShownAt;
+                clipUsedText = clipText;
                 clipText = null;
             } else {
                 CharSequence before = ic.getTextBeforeCursor(1, 0);

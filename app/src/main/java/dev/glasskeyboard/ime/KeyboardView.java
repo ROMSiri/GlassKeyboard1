@@ -193,9 +193,12 @@ final class KeyboardView extends View implements PanelBlur.Listener {
         mode = prefs.toolbarMode();
         toolbarH = Prefs.MODE_HIDDEN.equals(mode) && !resizeMode ? 0 : stripH;
         float scale = prefs.keyHeight() / 100f;
+        // landscape (games, video): much lower keys so the app stays visible
+        boolean land = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+        if (land) scale *= .68f;
         keyH = 46 * dp * scale;
-        rowPitch = keyH + 10 * dp * scale;
-        bottomPad = (6 + prefs.bottomOffset()) * dp;
+        rowPitch = keyH + (land ? 6 : 10) * dp * scale;
+        bottomPad = (land ? 4 + prefs.bottomOffset() / 4 : 6 + prefs.bottomOffset()) * dp;
     }
 
     // ------------------------------------------------------------------ public API
@@ -605,15 +608,16 @@ final class KeyboardView extends View implements PanelBlur.Listener {
         int fg = fg();
         switch (k.kind) {
             case ACCENT:
-                normal = (accent & 0x00ffffff) | 0x99000000;
-                pressed = (accent & 0x00ffffff) | 0xc0000000;
+                // light theme: bright light blue instead of a washed-out accent
+                normal = dark ? (accent & 0x00ffffff) | 0x99000000 : 0xff3d9bff;
+                pressed = dark ? (accent & 0x00ffffff) | 0xc0000000 : 0xff2a84e8;
                 fg = 0xffffffff;
                 break;
             case FUNCTION:
                 boolean active = k.code == Layouts.SHIFT && shift != SHIFT_OFF;
                 // dark theme: service keys a bit dimmer than letters but lighter than the panel;
                 // light theme: lighter (whiter) than letters
-                normal = active ? (dark ? 0x40ffffff : ((accent & 0x00ffffff) | 0x47000000))
+                normal = active ? (dark ? 0x40ffffff : 0x803d9bff)
                         : (dark ? 0x17ffffff : 0xf2ffffff);
                 pressed = dark ? 0x3dffffff : 0x85bbbec2;
                 break;
@@ -622,7 +626,11 @@ final class KeyboardView extends View implements PanelBlur.Listener {
                 pressed = dark ? 0x3dffffff : 0x85bbbec2;
                 break;
             default:
-                normal = dark ? 0x26ffffff : 0x8affffff;
+                if (serviceStyled(c)) {  // period / comma next to space look like the service keys
+                    normal = dark ? 0x17ffffff : 0xf2ffffff;
+                } else {
+                    normal = dark ? 0x26ffffff : 0x8affffff;
+                }
                 pressed = dark ? 0x3dffffff : 0x85bbbec2;
         }
         int fill = lerpColor(normal, pressed, p);
@@ -630,15 +638,26 @@ final class KeyboardView extends View implements PanelBlur.Listener {
         float rad = Math.min(keyRadius, tmp.height() / 2f);
         painter.draw(canvas, tmp, rad, fill, painter.key, 1f);
         // hairline edge on the letter keys in light theme so they stand out from the panel
-        if (!dark && k.kind == Layouts.Kind.CHAR) {
+        if (!dark && k.kind == Layouts.Kind.CHAR && !serviceStyled(c)) {
             float hw = hairline.getStrokeWidth() / 2f;
             hairline.setColor(0xb3ffffff);
             tmp.inset(hw, hw);
             canvas.drawRoundRect(tmp, rad - hw, rad - hw, hairline);
             tmp.inset(-hw, -hw);
         }
-        drawKeyContent(canvas, c, tmp, fg);
+        // cursor control on space: labels disappear, only the space bar stays labelled
+        if (k.kind == Layouts.Kind.SPACE || !cursorActive()) drawKeyContent(canvas, c, tmp, fg);
         return c.pressed || c.upAt != 0;
+    }
+
+    private boolean cursorActive() {
+        for (int i = 0; i < fingers.size(); i++) if (fingers.valueAt(i).cursorMode) return true;
+        return false;
+    }
+
+    /** Punctuation in the bottom row of the letter/symbol layouts. */
+    private boolean serviceStyled(Cell c) {
+        return c.key.kind == Layouts.Kind.CHAR && !"num".equals(layout.id) && c.row == layout.rows.size() - 1;
     }
 
     private void drawKeyContent(Canvas canvas, Cell c, RectF r, int fg) {
@@ -892,7 +911,7 @@ final class KeyboardView extends View implements PanelBlur.Listener {
             f.repeat = new Runnable() {
                 @Override public void run() {
                     actions.onDelete();
-                    feedback(f.cell);
+                    sound(f.cell);       // vibrates once on the press, not on every repeat
                     handler.postDelayed(this, DELETE_REPEAT_MS);
                 }
             };
@@ -920,7 +939,12 @@ final class KeyboardView extends View implements PanelBlur.Listener {
             if (f.done || f.cursorMode || f.gesture) return;
             f.longPressed = true;
             if (hasAlts) openAlternatives(f);
-            else {
+            else if (k.kind == Layouts.Kind.SPACE) {
+                // hold space: letters fade out, sliding moves the cursor
+                f.cursorMode = true;
+                f.lastCursorX = f.lastX;
+                if (prefs.vibrate()) performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+            } else {
                 performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
                 actions.onPickInputMethod();
                 release(f.cell);
@@ -1002,6 +1026,7 @@ final class KeyboardView extends View implements PanelBlur.Listener {
                 f.cursorMode = true;
                 f.lastCursorX = x;
                 if (f.longPress != null) handler.removeCallbacks(f.longPress);
+                invalidate();
             }
             if (f.cursorMode) {
                 int moves = (int) ((x - f.lastCursorX) / step);
@@ -1146,8 +1171,8 @@ final class KeyboardView extends View implements PanelBlur.Listener {
                     if (!f.longPressed) {
                         lang = "en".equals(lang) ? "ru" : "en";
                         actions.onLanguageChanged(lang);
-                        if (isLetterLayout()) { layout = letters(); relayout(); }
-                        else invalidate();
+                        layout = letters();      // from digits / symbols too: straight to the letters
+                        relayout();
                     }
                     break;
                 default:
@@ -1331,6 +1356,10 @@ final class KeyboardView extends View implements PanelBlur.Listener {
 
     private void feedback(Cell c) {
         if (prefs.vibrate()) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        sound(c);
+    }
+
+    private void sound(Cell c) {
         if (prefs.sound() && audio != null) {
             int fx = AudioManager.FX_KEYPRESS_STANDARD;
             if (c.key != null) {
