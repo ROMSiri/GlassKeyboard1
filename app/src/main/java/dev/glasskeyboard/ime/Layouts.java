@@ -97,19 +97,28 @@ final class Layouts {
     }
 
     /**
-     * Same grid as QWERTY: 10 / 9 / 7 letters, Shift and Delete 1.5 wide, middle row centred.
-     * The rarest letter(s) of each ЙЦУКЕН row go under a neighbour (long-press, hint in the corner):
-     *   щ → ш,  ф → в,  э → ж (and е),  ё → е,  ч → с,  ю → б,  ъ → ь
+     * ЙЦУКЕН on an 11-key grid: 10 / 11 / 9 letters, Shift and Delete one key wide.
+     * Under a neighbour (long-press, hint in the corner): щ → ш, ё э → е, ъ → ь.
      */
     static Layout russian() {
         return new Layout("ru")
-                .row(ch("й", "1"), ch("ц", "2"), ch("у", "3"), ch("к", "4"), ch("е", "ёэ5"),
-                        ch("н", "6"), ch("г", "7"), ch("ш", "щ8"), ch("з", "9"), ch("х", "0"))
-                .row(ch("ы"), ch("в", "ф"), ch("а"), ch("п"), ch("р"), ch("о"), ch("л"),
-                        ch("д"), ch("ж", "э"))
-                .row(fn("", SHIFT, 1.5f), ch("я"), ch("с", "ч"), ch("м"), ch("и"), ch("т"),
-                        ch("ь", "ъ"), ch("б", "ю"), fn("", DELETE, 1.5f))
-                .row(letterBottomRow());
+                .row(w(1.1f, ch("й", "1"), ch("ц", "2"), ch("у", "3"), ch("к", "4"), ch("е", "ёэ5"),
+                        ch("н", "6"), ch("г", "7"), ch("ш", "щ8"), ch("з", "9"), ch("х", "ъ0")))
+                .row(ch("ф"), ch("ы"), ch("в"), ch("а"), ch("п"), ch("р"), ch("о"), ch("л"),
+                        ch("д"), ch("ж"), ch("э"))
+                .row(fn("", SHIFT, 1f), ch("я"), ch("ч"), ch("с"), ch("м"), ch("и"), ch("т"),
+                        ch("ь", "ъ"), ch("б"), ch("ю"), fn("", DELETE, 1f))
+                .row(w(1.1f, letterBottomRow()));
+    }
+
+    /** Same keys, each {@code scale} times as wide. */
+    private static Key[] w(float scale, Key... keys) {
+        Key[] out = new Key[keys.length];
+        for (int i = 0; i < keys.length; i++) {
+            Key k = keys[i];
+            out[i] = new Key(k.label, k.code, k.alts, k.weight * scale, k.kind);
+        }
+        return out;
     }
 
     static Layout english() {

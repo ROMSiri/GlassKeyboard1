@@ -13,7 +13,7 @@ import android.view.View;
 
 /** Main-screen showcase: a small glass keyboard on a colourful backdrop that types a word. */
 final class HeroView extends View {
-    private static final String[] ROWS = {"йцукенгшзх", "ывапролдж", "ясмитьб"};
+    private static final String[] ROWS = {"йцукенгшзх", "фывапролджэ", "ячсмитьбю"};
     private static final String[] WORDS = {"привет", "стекло", "клавиатура"};
 
     private final float dp;
@@ -86,11 +86,11 @@ final class HeroView extends View {
         c.translate(r.left, r.top);
         painter.drawPanelRim(c, r.width(), h - top, rad);
         c.restore();
-        float padX = 18 * dp, kw = (w - 2 * padX) / 10f, kh = 36 * dp, gap = 4 * dp, y = top + 14 * dp;
+        float padX = 18 * dp, kw = (w - 2 * padX) / 11f, kh = 36 * dp, gap = 4 * dp, y = top + 14 * dp;
         text.setTextSize(15 * dp);
         text.setTypeface(Typeface.DEFAULT);
         for (String row : ROWS) {
-            float x = padX + (10 - row.length()) * kw / 2f;
+            float x = padX + (11 - row.length()) * kw / 2f;
             for (int i = 0; i < row.length(); i++) {
                 char ch = row.charAt(i);
                 boolean on = ch == pressed;
